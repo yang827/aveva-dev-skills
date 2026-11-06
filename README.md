@@ -7,21 +7,23 @@
 [English](README.md) | [简体中文](README_zh.md) | [Benchmark & Evals](EVALS.md) | [Changelog](CHANGELOG.md)
 
 [![Agent Skills Standard](https://img.shields.io/badge/Standard-Agent%20Skills-blue?style=flat-square)](https://agentskills.io)
-[![Release: v0.5.0](https://img.shields.io/badge/Release-v0.5.0-informational?style=flat-square)](https://github.com/yang827/aveva-dev-skills/releases)
+[![Release: v0.6.0](https://img.shields.io/badge/Release-v0.6.0-informational?style=flat-square)](https://github.com/yang827/aveva-dev-skills/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
 [![Compatible with OpenCode](https://img.shields.io/badge/Compatible-OpenCode-purple?style=flat-square)](https://opencode.ai)
 [![Compatible with Claude Code](https://img.shields.io/badge/Compatible-Claude%20Code-orange?style=flat-square)](https://claude.ai)
 [![Compatible with Antigravity](https://img.shields.io/badge/Compatible-Antigravity-4285F4?style=flat-square)](https://deepmind.google)
 [![Compatible with Cline](https://img.shields.io/badge/Compatible-Cline%20%2F%20Roo%20Code-brightgreen?style=flat-square)](https://github.com/cline/cline)
+[![Compatible with DeepSeek Harness](https://img.shields.io/badge/Compatible-DeepSeek%20Harness-4D6BFE?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 
 **AVEVA Dev Skills** is a dedicated engineering knowledge base and professional skill suite designed for AI Coding Agents working on **AVEVA Marine and AVEVA PDMS** secondary development and customization.
 
 Built upon the open **[Agent Skills specification](https://agentskills.io)**, the project employs **Progressive Disclosure** architecture: agents load only high-level mental models and indexes at initialization, reading detailed chapters and reference documentation on demand.
 
-Covering the three foundational pillars of AVEVA customization, this repository decouples engineering knowledge into three scenario-tailored skills that can be deployed together or independently:
+Covering the four foundational pillars of AVEVA customization, this repository decouples engineering knowledge into four scenario-tailored skills that can be deployed together or independently:
 1. **.NET / C# Managed Add-in Development & Architecture** (`aveva-dev-dotnet`)
 2. **PML Scripting, Object-Oriented Runtime & GUI Automation** (`aveva-dev-pml`)
 3. **DABACON Database Hierarchy, Element Schemas & Pseudo-Attribute Navigation** (`aveva-data-model`)
+4. **PML Unit Test Suites — Authoring, Review & Offline Conformance Gate** (`aveva-pml-testing`)
 
 ---
 
@@ -72,11 +74,26 @@ Covering the three foundational pillars of AVEVA customization, this repository 
 
 ---
 
+### Scenario 4: `aveva-pml-testing` — PML Unit Test Suites (Authoring, Review & Offline Gate)
+> Path: [`skills/aveva-pml-testing/`](skills/aveva-pml-testing/SKILL.md)  
+> Scope: 6 Chapters + Reference Suites + 23-Rule Offline Conformance Gate  
+> Best for: Writing `.pmlobj` test cases with PmlUnit, reviewing weak or silently-undiscovered tests, wiring a regression suite in PDMS / E3D / Marine / Hull & Outfitting, and gating PML test code in CI without a licensed session.  
+> Framework Dependency: Built for and fully compatible with open-source [PoByBolek/PmlUnit](https://github.com/PoByBolek/PmlUnit) (MIT). Executing tests in an interactive AVEVA session requires the PmlUnit runner / addin installed in your host; offline authoring, review, and the 23-rule static gate run with zero external dependencies and no AVEVA license.
+
+* **The Test Case Contract, Mechanically Enforced**: The five discovery rules (`*test.pmlobj` suffix, one `define object` matching the file name, one `PmlAssert` parameter, zero-parameter hooks, letters-and-digits-only test names) are re-implemented from upstream `TestCaseParser.cs`/`TestCase.cs`/`IndexFile.cs`, so a silently-dropped test becomes an `ERROR` with a file and line instead of a green suite.
+* **Silent-Drop Taxonomy**: `E001`–`E012` cover the failures where the runner shows *nothing* — missing `pml.index` `/dir/` line, entries before it, extension-less entries, comment lines, `ANY`-typed members, and a suite root outside `PMLLIB`.
+* **`PmlAssert` Semantics**: All eleven assertions with the traps that actually bite — `eq` raising `(2,779)` across types, exact `REAL` equality, `''` being *set* while `object STRING()` is unset, and `.instanceOf` needing the UPPERCASE object name.
+* **Testable Design, Not Just Tests**: Flag-returning guards (an alert cannot be asserted), pure/DB seam extraction, `UNDOABLE` scoping plus scratch-element cleanup, and why `!!CE` in a test is a bug.
+* **Headless & CI**: `PmlTestRunner.run(...)` as the batch entry point, the two-tier gate (static on every commit, product run nightly), and what cannot be checked offline.
+* **Supporting Resources**: [Cheatsheet (cheatsheet.md)](skills/aveva-pml-testing/cheatsheet.md) · [7 Patterns (patterns.md)](skills/aveva-pml-testing/patterns.md) · [Glossary (glossary.md)](skills/aveva-pml-testing/glossary.md) · [Upstream Internals (references/)](skills/aveva-pml-testing/references/upstream-internals.md) · [Offline Gate (tools/test-pml-tests.ps1)](skills/aveva-pml-testing/tools/test-pml-tests.ps1).
+
+---
+
 ## 🛠️ Universal Installation Guide
 
 This suite adheres strictly to the open Agent Skills format. Each skill is prefixed with `aveva-*` for unambiguous identification across any AI agent.
 
-### Option A: Install Complete Suite (All 3 Skills: .NET, PML & Data Model)
+### Option A: Install Complete Suite (All 4 Skills: .NET, PML, Data Model & Testing)
 Copy all skills to your AI agent's global skills directory:
 
 ```bash
@@ -85,6 +102,9 @@ cp -r skills/* ~/.config/opencode/skills/
 
 # Claude Code (Anthropic)
 cp -r skills/* ~/.claude/skills/
+
+# DeepSeek Harness (deepseek-ai)
+cp -r skills/* ~/.dsh/skills/
 
 # Google Antigravity (PowerShell)
 Copy-Item -Recurse skills/* "$env:USERPROFILE\.gemini\config\skills\"
@@ -95,11 +115,13 @@ Choose only the skill required for your current development task:
 * **For .NET / C# Add-in Engineers**: Copy only `skills/aveva-dev-dotnet`
 * **For PML / Macro / Drawing Script Engineers**: Copy only `skills/aveva-dev-pml`
 * **For Database / Schema / Attribute Query Engineers**: Copy only `skills/aveva-data-model`
+* **For Test Authors / QA Engineers**: Copy only `skills/aveva-pml-testing` (pairs well with `aveva-dev-pml`, whose parser it reuses for `-Parse`. In-product test runs require [PmlUnit](https://github.com/PoByBolek/PmlUnit); offline authoring and gate require zero dependencies)
 
-### Option C: Workspace Integration (Cline / Cursor / Windsurf)
+### Option C: Workspace Integration (Cline / Cursor / Windsurf / DeepSeek Harness)
 * Clone this repository into your project workspace;
-* Add a reference directive in your project instructions (`.clinerules`, `.cursorrules`, or `.windsurfrules`):
-  > "For AVEVA .NET secondary development, refer to `skills/aveva-dev-dotnet/SKILL.md`. For PML automation, refer to `skills/aveva-dev-pml/SKILL.md`. For DABACON database hierarchies and attribute schemas, refer to `skills/aveva-data-model/SKILL.md`."
+* For Cline, Cursor, or Windsurf, add a reference directive in your project instructions (`.clinerules`, `.cursorrules`, or `.windsurfrules`):
+  > "For AVEVA .NET secondary development, refer to `skills/aveva-dev-dotnet/SKILL.md`. For PML automation, refer to `skills/aveva-dev-pml/SKILL.md`. For DABACON database hierarchies and attribute schemas, refer to `skills/aveva-data-model/SKILL.md`. For PML Unit test suites, refer to `skills/aveva-pml-testing/SKILL.md`."
+* For DeepSeek Harness, link or copy skills into `.dsh/skills/` (or `.agents/skills/`) at your project root.
 
 ### Option D: Web AI & Knowledge Bases (Claude Projects, Custom GPTs, RAG)
 Upload `SKILL.md`, `cheatsheet.md`, and `patterns.md` from the relevant skill directory into your project's knowledge base.
@@ -126,6 +148,8 @@ Once installed, simply converse naturally with your AI coding agent:
   > *"What is the standard element hierarchy under an EQUI or PIPE in the Design database? What owner/member rules apply?"*
 * **Pseudo-Attributes & Database Navigation**:
   > *"Which pseudo-attributes can I query on a NOZZ or BRAN element in PML/C#, and how do they evaluate coordinates and connectivity?"*
+* **PML Unit Testing & Quality Gate**:
+  > *"Write a PmlUnit test case for a piping calculation function, including setup/tearDown, boundary assertions with PmlAssert, and verify it with the offline test gate."*
 
 ---
 
@@ -142,6 +166,7 @@ General LLMs frequently hallucinate when dealing with AVEVA software due to spar
 | **CAF UI Architecture** | Hardcoding `Click` events in Form | Decoupled `CommandManager` Key + `.uic` XML | Inoperable menus, docking failure |
 | **PMLLIB Hot Reloading** | CamelCase filenames, restart-only advice | Lowercase filenames, `pml rehash all`, `reload form` | Form not found, stale code execution |
 | **PML Syntax Verification** | Delivering unverified code with invalid gadget/command syntax | Offline Tree-sitter syntax gate (`parse-pml.ps1`, mandatory 0-FAIL) | Fatal parser crash or gadget declaration failure |
+| **PML Unit Testing** | Underscored test names (`.test_foo`), mutating global state (`!!CE`), missing `PmlAssert` arg | Strictly follows PmlUnit 5-rule contract (`.testFoo`, `UNDOABLE` isolation) + 23-rule offline gate (`test-pml-tests.ps1`) | Runner silently drops tests (0 tests discovered) or corrupts database |
 
 👉 **Read the comprehensive evaluation report with code examples in [EVALS.md](EVALS.md) (中文版: [EVALS_zh.md](EVALS_zh.md))**.
 
@@ -179,12 +204,23 @@ aveva-dev-skills/
     │   │   ├── regen-pmllib-index.ps1  # Automated index regenerator
     │   │   └── pml-parse/          # Tree-sitter offline syntax checker (94.02% baseline)
     │   └── PMLLIB/                 # Bundled official PML source snapshot (~6,075 files)
-    └── aveva-data-model/           # Scenario 3: DABACON Database Hierarchy & Schemas
+    ├── aveva-data-model/           # Scenario 3: DABACON Database Hierarchy & Schemas
         ├── SKILL.md                # Entry point & database navigation rules (name: aveva-data-model)
         ├── cheatsheet.md           # Database types & schema heuristics
         ├── glossary.md             # Element mnemonics & database dictionary
         ├── patterns.md             # Query & hierarchy traversal patterns
-        └── chapters/               # 17 Reference manual chapters (ch01 - ch17)
+        ├── chapters/               # 17 Reference manual chapters (ch01 - ch17)
+    ├── aveva-pml-testing/          # Scenario 4: PML Unit Test Suites
+        ├── SKILL.md                # Entry point & test-case contract (name: aveva-pml-testing)
+        ├── cheatsheet.md           # Decision tree: why is the runner empty?
+        ├── glossary.md             # PML Unit / xUnit / PML terms
+        ├── patterns.md             # 7 testable-design patterns
+        ├── chapters/               # 6 Chapters (ch01 - ch06)
+        ├── references/             # Upstream internals & advanced harnesses
+        ├── assets/                 # MIT reference suites, framework .pmlobj files, templates
+        └── tools/
+            ├── test-pml-tests.ps1  # Offline conformance gate (23 rules, mirrors upstream discovery)
+            └── tests/              # 39-assertion regression self-test for the gate
 ```
 
 ---
@@ -192,6 +228,8 @@ aveva-dev-skills/
 ## 📄 License & Disclaimer
 
 * Licensed under the [MIT License](LICENSE).
+* **Third-Party Open-Source Attribution**:  
+  * `aveva-pml-testing` integrates with, references, and builds upon the [PmlUnit](https://github.com/PoByBolek/PmlUnit) test framework developed by PoByBolek (licensed under the MIT License).
 * **Trademark & Non-Affiliation Disclaimer**:  
   * AVEVA, PDMS, DABACON, and PML are registered trademarks or trademarks of AVEVA Solutions Limited or Schneider Electric.
   * This repository is an independent open-source documentation and engineering skill suite maintained by secondary developers. It is **not affiliated with, endorsed by, or sponsored by AVEVA Solutions Limited or Schneider Electric**.

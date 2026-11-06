@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v0.6.0] - 2026-11-06
+
+### Added
+- **`aveva-pml-testing` — PML Unit test-suite skill (fourth skill in the suite)**:
+  - [`SKILL.md`](skills/aveva-pml-testing/SKILL.md): the five-rule test-case contract, `PmlAssert` semantics with the traps that actually bite, the `pml.index` registration format, and the offline gate workflow. Sits alongside the existing three skills under `skills/`.
+  - Six chapters: discovery/lifecycle, assertions, running in product, diagnostics/triage, database & model code, suite architecture & CI.
+  - Offline conformance gate [`tools/test-pml-tests.ps1`](skills/aveva-pml-testing/tools/test-pml-tests.ps1): 23 rules (E001–E012, W001–W009, I002–I003) re-implementing upstream `SimpleTestCaseParser`, `TestCase.NameRegex`, `Test.NameRegex`, `IndexFile.ParseFile` and `FileIndexTestCaseProvider`. Catches the failure modes where the runner shows *nothing*: missing `/dir/` line, entries before it, extension-less entries, comment lines in the index, `ANY`-typed members, and a suite root outside `PMLLIB`.
+  - 39-assertion regression self-test [`tools/tests/run-tests.ps1`](skills/aveva-pml-testing/tools/tests/run-tests.ps1).
+  - MIT-licensed reference material: upstream's `PmlAssertTest` / `PmlTestCycleHelper` / `PmlTestRunnerTest` suites plus the `pmlassert.pmlobj` / `pmltestrunner.pmlobj` framework files, in [`assets/`](skills/aveva-pml-testing/assets/).
+  - Annotated templates (`vesseldataTest.pmlobj` + its testable UDO) and 61 PML snippets that all pass the bundled tree-sitter parser.
+- **Measured eval baseline** (3 tasks × with/without skill, programmatic grading, 24-assertion grader self-test): pass rate 1.00 with the skill vs 0.49 without; the largest gaps are on "runner shows zero tests" diagnosis (4/4 vs 1/4) and on producing a *compilable* test file (`member .x is ANY` and underscored test names are the recurring failure).
+- **Harness Compatibility**:
+  - Added official badge and setup instructions for **[DeepSeek Harness (dsh)](https://github.com/deepseek-ai/deepseek-harness)** (`~/.dsh/skills/` and project-local `.dsh/skills/`).
+
+### Notes
+- `aveva-dev-pml` is unchanged; the new skill reuses its parser via `-Parse` when both are installed side by side.
+
+---
+
 ## [v0.5.0] - 2026-10-28
 
 ### Added
@@ -114,6 +133,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+[v0.6.0]: https://github.com/yang827/aveva-dev-skills/compare/v0.5.0...v0.6.0
 [v0.5.0]: https://github.com/yang827/aveva-dev-skills/compare/v0.4.0...v0.5.0
 [v0.4.0]: https://github.com/yang827/aveva-dev-skills/compare/v0.3.1...v0.4.0
 [v0.3.1]: https://github.com/yang827/aveva-dev-skills/compare/v0.3.0...v0.3.1
