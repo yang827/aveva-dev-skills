@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v0.7.1] - 2026-12-19
+
+### Added
+- **Self-Contained AVEVA PML Studio 1.1 AST Checker ([`tools/pml-studio/`](skills/aveva-dev-pml/tools/pml-studio/README.md))**:
+  - Wraps the official Studio 1.1 parser and AST checker (`Aveva.Pml.dll` + `Irony.dll`) in [`check-pml.ps1`](skills/aveva-dev-pml/tools/pml-studio/check-pml.ps1) and an x86 executable (`bin/pml-studio-check.exe`, .NET Framework 4.x) — no Studio installation required at runtime.
+  - Bundles `Aveva.Pml.dll`, `Irony.dll`, `Microsoft.VisualStudio.TextManager.Interop.dll` (7.1.40304.0), and `AVEVA-PML-Studio-Notice.txt` in `bin/`, with optional override via `-StudioPath` or `PML_STUDIO_HOME`.
+  - Reports 1-based `line:column` `ERROR` / `WARNING` / `INFO` diagnostics with `-Recurse`, `-ErrorsOnly`, `-Info`, `-Strict`, `-Json`, `-PmlLib`, and `-Out` (exit codes: `0` no errors / warnings allowed unless `-Strict`, `2` errors or `-Strict` warnings, `1` tool/usage/internal error). JSON output reports `"runtime": "bundled"` or `"studio"`.
+  - Deliberately skips Studio's `ReportIssues.OrderAndTidy()` so `Error` messages on lines carrying `Deprecated:` `Info` notes are never hidden.
+  - Includes `Program.cs` (C# 5), `build.ps1` (x86 rebuild), `README.md`, and a fixture-based self-test suite ([`tests/run-tests.ps1`](skills/aveva-dev-pml/tools/pml-studio/tests/run-tests.ps1), 21 assertions).
+- **`parse-pml.ps1 -Studio` Convenience Passthrough**:
+  - Extended [`tools/pml-parse/parse-pml.ps1`](skills/aveva-dev-pml/tools/pml-parse/parse-pml.ps1) with `-Studio` to forward `-Recurse`, `-Strict`, `-ErrorsOnly`, `-Info`, `-Json`, `-Out`, `-StudioPath`, and `-PmlLib` directly to `pml-studio/check-pml.ps1`. `-Tree` remains tree-sitter-only.
+
+### Changed
+- **Dual Syntax Gate (Core Framework 2c in `aveva-dev-pml`)**:
+  - Updated [`skills/aveva-dev-pml/SKILL.md`](skills/aveva-dev-pml/SKILL.md) Section 2c to pair the offline tree-sitter gate with the official PML Studio 1.1 AST gate, documenting runtime discovery, exit codes, and known legacy coverage limits.
+- **Suite-Wide Metadata Bump**:
+  - Synchronized metadata version to `0.7.1` across [`aveva-dev-pml`](skills/aveva-dev-pml/SKILL.md), [`aveva-dev-dotnet`](skills/aveva-dev-dotnet/SKILL.md), [`aveva-data-model`](skills/aveva-data-model/SKILL.md), and [`aveva-pml-testing`](skills/aveva-pml-testing/SKILL.md).
+- **Documentation**:
+  - Updated [`README.md`](README.md) and [`README_zh.md`](README_zh.md) with the `v0.7.1` release badge, dual syntax gate descriptions, example verification prompt, benchmark matrix row, `tools/` directory layout (including `pml-studio/` and `pml-graph/`), and third-party assembly notice.
+
+### Notes
+- **Studio 1.1 legacy grammar coverage gaps**: Studio's parser flags some valid delivered PML (e.g., `VAR !x EVAL NAME FOR ALL FROM !y`, `linklabel` gadgets, `return` in some form contexts). A full scan of the bundled `PMLLIB` (6,082 files) reports 45,948 `Error`s across 2,944 files, while tree-sitter passes most of them. Treat Studio errors as a prompt to inspect the line — do not rewrite valid legacy code solely to appease the parser.
+- **Third-party notice**: Use of the bundled Studio 1.1 assemblies remains subject to AVEVA's terms; see [`AVEVA-PML-Studio-Notice.txt`](skills/aveva-dev-pml/tools/pml-studio/bin/AVEVA-PML-Studio-Notice.txt).
+- **Tree-sitter baseline unchanged**: `parse-pml.ps1` (without `-Studio`) and `bench-pmllib.ps1` keep their existing CLI, exit codes, and ~94.02% baseline.
+
+---
+
 ## [v0.6.0] - 2026-11-06
 
 ### Added
@@ -133,6 +160,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+[v0.7.1]: https://github.com/yang827/aveva-dev-skills/compare/v0.6.0...v0.7.1
 [v0.6.0]: https://github.com/yang827/aveva-dev-skills/compare/v0.5.0...v0.6.0
 [v0.5.0]: https://github.com/yang827/aveva-dev-skills/compare/v0.4.0...v0.5.0
 [v0.4.0]: https://github.com/yang827/aveva-dev-skills/compare/v0.3.1...v0.4.0
