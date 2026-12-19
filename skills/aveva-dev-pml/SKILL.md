@@ -3,7 +3,7 @@ name: aveva-dev-pml
 description: "Knowledge base for AVEVA PML secondary development (part of the aveva-dev-skills suite). Covers PML 1 and PML 2 macros, functions, forms, gadgets, Event Driven Graphics, Marine Drafting automation, and DABACON database queries."
 metadata:
   suite: aveva-dev-skills
-  version: "0.6.0"
+  version: "0.7.1"
 ---
 
 <!-- argument-hint: [topic, framework name, or chapter number] -->
@@ -59,7 +59,7 @@ A snapshot of the AVEVA-delivered PML source tree ships with this skill at [PMLL
 - **Priority**: module order of interest is `common` → `design` → `draft`/`marinedrafting`/`isodraft` → `admin`/`global` → others; treat `mds` (scantling formula library, 2504 files) as low priority unless the task is MDS-specific.
 - **Copyright**: delivered AVEVA source — cite paths in answers, do not bulk-copy large extracts into user deliverables.
 
-### 2c. Offline Syntax Gate — Bundled PML Parser (MANDATORY after code generation)
+### 2c. Syntax Gate — Bundled PML Parser + AVEVA PML Studio 1.1 AST (MANDATORY after code generation)
 
 A standalone PML syntax checker ships at [tools/pml-parse/](tools/pml-parse/) (tree-sitter CLI + compiled `pml.dll` + PowerShell wrappers; no node, no compiler, no network). It parses PML 1 and PML 2 sources; grammar baseline: **94.02%** clean parse on the 6,075-file bundled PMLLIB with 22/22 unit tests.
 
@@ -68,6 +68,23 @@ A standalone PML syntax checker ships at [tools/pml-parse/](tools/pml-parse/) (t
 - **Do not "avoid" `$P` trailing dots or `numericinput` labels** — those two false-positive families were fixed in the 2026-10-27 grammar build (25 delivered files rescued, 0 regressions); write them freely, see the tool README "Known false positives — RESOLVED".
 - **Tree inspection** (structure questions, e.g. verifying a form parses as one `form_definition`): `parse-pml.ps1 <file> -Tree`. Also the double-check channel when a verdict looks too good: the CLI quiet mode can under-report (false OK) on some recovery trees — grep the `-Tree` output for `(ERROR`.
 - **Parser sanity gate** after any tooling change: `tools/pml-parse/bench-pmllib.ps1` must stay ≈ 94.02% on the bundled PMLLIB.
+
+#### Official AVEVA PML Studio 1.1 AST gate (self-contained)
+
+Run Studio's **own parser + AST checker** — it is the program's own verdict, with 1-based `line:column` diagnostics. The runtime (`Aveva.Pml.dll`, `Irony.dll`, interop) is bundled in `tools/pml-studio/bin`, so no Studio installation is needed:
+
+- **Run after the tree-sitter gate** (or use `-Studio` on the parser script):
+  ```powershell
+  tools\pml-studio\check-pml.ps1 <file-or-folder> [-Recurse]
+  # equivalent convenience passthrough:
+  tools\pml-parse\parse-pml.ps1 <file-or-folder> [-Recurse] -Studio
+  ```
+- **Gate rule**: inspect every `ERROR` reported for new or edited code before delivery; fix real mistakes so the report reaches **0 `ERROR`**. Exit codes: `0` = no errors (warnings allowed), `2` = errors (or warnings with `-Strict`), `1` = tool/usage/internal error. A tool error is not a clean result — report it, do not claim the Studio gate passed.
+- **Options**: `-ErrorsOnly` (suppress warning/info output), `-Strict` (warnings fail too), `-Info` (include deprecation notes), `-Json`, `-Out <file>`, `-StudioPath <dir>`, `-PmlLib <dir>`.
+- **Runtime discovery**: bundled `tools/pml-studio/bin` (`Aveva.Pml.dll` + `Irony.dll`, x86) by default; `-StudioPath` or `$env:PML_STUDIO_HOME` overrides it with another installed Studio 1.1. It loads the assemblies in-process; it does **not** launch the IDE or execute PML. JSON output reports `"runtime": "bundled"` or `"studio"`.
+- **Read warnings as lint, not syntax failure**: Studio warns on legacy naming/case style (e.g. lowercase `real` → `Format: real should be upper case - REAL`, camelCase variable names) and deprecated statements. Fix genuine issues, but only `Error` blocks by default.
+- **Studio 1.1 grammar has legacy coverage gaps**: it flags some valid delivered PML (e.g. `VAR !x EVAL NAME FOR ALL FROM !y`, `linklabel` gadgets, `return` in some form contexts). A full scan of the bundled `PMLLIB` gives ~45.9k errors across 2,944 of 6,082 files while tree-sitter passes most of them. Treat an error as a strong prompt to inspect that line, not automatic proof of invalid PML; if the construct is valid legacy syntax, record the Studio limitation and rely on tree-sitter + runtime testing instead of rewriting working code to appease the parser.
+- **AST lookup** uses the bundled `PMLLIB` root by default; pass `-PmlLib` to resolve against another library. The checker deliberately does **not** call Studio's `OrderAndTidy()`, because that method hides `Error` messages on lines carrying a `Deprecated:` `Info`; errors are sorted and preserved instead. Details and rebuild/test steps: [tools/pml-studio/README.md](tools/pml-studio/README.md).
 
 ### 2d. Code Graph — Who Calls What, Without Grepping
 
@@ -265,6 +282,7 @@ PML has **no `null`/`nil`/`None` literal, and no `.null()` method on any type** 
 - [references/pmllib-index.md](references/pmllib-index.md) — Machine-generated index of all 6075 bundled source files (module, type, lines, syntax flags, description). Grep this first, then open the source. Regenerate with [tools/regen-pmllib-index.ps1](tools/regen-pmllib-index.ps1).
 - [PMLLIB/](PMLLIB/) — The bundled AVEVA-delivered PML source snapshot (see Core Framework 2b).
 - [tools/pml-parse/](tools/pml-parse/) — Offline PML syntax checker (tree-sitter CLI + pml.dll + PowerShell wrappers): parse-pml.ps1 for single files/folders, bench-pmllib.ps1 as parser sanity gate. See Core Framework 2c.
+- [tools/pml-studio/](tools/pml-studio/) — Official AVEVA PML Studio 1.1 parser + AST checker (`check-pml.ps1`, x86 exe, bundled `Aveva.Pml.dll`/`Irony.dll`/interop, 21-assertion self-test): Studio's own syntax/lint verdict with no Studio installation required (note its legacy grammar coverage gaps); `parse-pml.ps1 -Studio` delegates to it. See Core Framework 2c and the tool README.
 - [graph/pml-graph.tsv.gz](graph/pml-graph.tsv.gz) + [graph/pml-graph.meta.json](graph/pml-graph.meta.json) — Pre-built code graph of the snapshot (definitions, calls, callbacks, member ownership, CDB paths, interop), with coverage counts and unresolved-name lists. See Core Framework 2d.
 - [tools/pml-graph/](tools/pml-graph/) — Graph builder and query tool: build-pml-graph.ps1, query-graph.ps1, queries/pml-graph.scm, tests/run-tests.ps1. Same zero-dependency tree-sitter foundation as the parser.
 

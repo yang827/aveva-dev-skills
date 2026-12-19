@@ -7,7 +7,7 @@
 [English](README.md) | [简体中文](README_zh.md) | [实测基准 (Evals)](EVALS_zh.md) | [变更日志 (Changelog)](CHANGELOG.md)
 
 [![Agent Skills Standard](https://img.shields.io/badge/Standard-Agent%20Skills-blue?style=flat-square)](https://agentskills.io)
-[![Release: v0.6.0](https://img.shields.io/badge/Release-v0.6.0-informational?style=flat-square)](https://github.com/yang827/aveva-dev-skills/releases)
+[![Release: v0.7.1](https://img.shields.io/badge/Release-v0.7.1-informational?style=flat-square)](https://github.com/yang827/aveva-dev-skills/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
 [![Compatible with OpenCode](https://img.shields.io/badge/Compatible-OpenCode-purple?style=flat-square)](https://opencode.ai)
 [![Compatible with Claude Code](https://img.shields.io/badge/Compatible-Claude%20Code-orange?style=flat-square)](https://claude.ai)
@@ -45,7 +45,7 @@
 
 ### 场景二：`aveva-dev-pml` — PML 宏、面向对象编程与界面自动化
 > 路径: [`skills/aveva-dev-pml/`](skills/aveva-dev-pml/SKILL.md)  
-> 覆盖规模: 20 大系统章节 + 80 种 SCRM 系统对象速查 + 6,075 个官方源码快照 + 离线语法校验门禁  
+> 覆盖规模: 20 大系统章节 + 80 种 SCRM 系统对象速查 + 6,075 个官方源码快照 + 双语法门禁 (Tree-sitter + PML Studio 1.1)  
 > 适用场景: PML 1 批处理宏、PML 2 面向对象与函数、GUI 表单布局、Event Driven Graphics (EDG) 交互、Marine Drafting 出图自动化。
 
 * **双架构范式 (PML 1 vs PML 2)**: 命令行批处理宏（`.mac`）与现代面向对象运行时（`.pmlfnc`, `.pmlobj`, `.pmlfrm`）严格分工。
@@ -54,9 +54,10 @@
 * **DABACON 数据检索管道**: `DBREF` 引用语义、`COLLECTION` 查询引擎、表达式过滤器与事务撤销（`MARK`/`UNDO`）。
 * **GUI 界面与交互系统**: 现代表单生命周期、全套 Gadget 布局器、Event Driven Graphics (EDG) 异步拾取交互。
 * **Marine Drafting 出图自动化**: `MarDrafting` 单文档接口（SDI）控制、图纸坐标投影、文字与尺寸标注自动化。
-* **离线语法门禁与即时校验 (Tree-sitter)**: 内置完全独立的离线语法检查工具包（`tools/pml-parse/`），零外部依赖（无须 Node.js、编译器或网络）；在官方 6,075 个 PMLLIB 源码文件上实测达成 **94.02%** 无错解析率；提供生成后必须通过的 **0-FAIL** 语法门禁脚本（`parse-pml.ps1`）。
+* **离线语法门禁与即时校验 (Tree-sitter)**: 内置完全独立的离线语法检查工具包（`tools/pml-parse/`），零外部依赖（无须 Node.js、编译器或网络）；在官方 6,075 个 PMLLIB 源码文件上实测达成 **94.02%** 无错解析率；提供生成后必须通过的 **0-FAIL** 语法门禁脚本（`parse-pml.ps1`）。传入 `-Studio` 可直接透传至下方 PML Studio 1.1 AST 检查器。
+* **官方 AVEVA PML Studio 1.1 AST 门禁（自包含）**: 命令行封装（`tools/pml-studio/check-pml.ps1`，x86 .NET Framework 4.x），内置 `Aveva.Pml.dll`、`Irony.dll` 与互操作依赖——**无需安装 Studio**（可选通过 `-StudioPath` / `PML_STUDIO_HOME` 覆盖）。输出 1-based `line:column` 的 `ERROR` / `WARNING` / `INFO` 诊断，支持 `-ErrorsOnly`、`-Strict`、`-Info`、`-Json`、`-PmlLib`、`-Out`，附带 21 项断言自检。由于 Studio 1.1 语法对旧版 PML 存在覆盖缺口（如 `VAR !x EVAL ...`、`linklabel`、部分表单 `return` 场景），应将其报错视为人工核查提示而非旧语法无效的自动结论。
 * **官方源码代码图谱**: 预置全量 6,075 个 PMLLIB 源码的结构图谱（`graph/pml-graph.tsv.gz`，69,459 个节点 / 218,280 条边），可直接回答"谁调用了这个函数""这个控件回调进了哪个方法""哪些代码触达这个 CDB 元素"，全局调用解析率 **99.76%**；由 `tools/pml-graph/` 基于同一套零依赖 tree-sitter 底座构建。
-* **配套文件**: [速查字典 (glossary.md)](skills/aveva-dev-pml/glossary.md) · [八大生产级设计模式 (patterns.md)](skills/aveva-dev-pml/patterns.md) · [诊断决策树 (cheatsheet.md)](skills/aveva-dev-pml/cheatsheet.md) · [官方源码索引与成例 (references/)](skills/aveva-dev-pml/references/pmllib-idioms.md) · [离线语法校验工具 (tools/pml-parse/)](skills/aveva-dev-pml/tools/pml-parse/README.md) · [代码图谱工具 (tools/pml-graph/)](skills/aveva-dev-pml/tools/pml-graph/README.md)。
+* **配套文件**: [速查字典 (glossary.md)](skills/aveva-dev-pml/glossary.md) · [八大生产级设计模式 (patterns.md)](skills/aveva-dev-pml/patterns.md) · [诊断决策树 (cheatsheet.md)](skills/aveva-dev-pml/cheatsheet.md) · [官方源码索引与成例 (references/)](skills/aveva-dev-pml/references/pmllib-idioms.md) · [离线语法校验工具 (tools/pml-parse/)](skills/aveva-dev-pml/tools/pml-parse/README.md) · [PML Studio 1.1 AST 门禁 (tools/pml-studio/)](skills/aveva-dev-pml/tools/pml-studio/README.md) · [代码图谱工具 (tools/pml-graph/)](skills/aveva-dev-pml/tools/pml-graph/README.md)。
 
 ---
 
@@ -142,7 +143,7 @@ Copy-Item -Recurse skills/* "$env:USERPROFILE\.gemini\config\skills\"
 * **排错与规范检查**:
   > *"检查这段代码中是否存在循环语法或编码问题，并给出符合 AVEVA 标准的重构方案。"*
 * **PML 离线语法校验与 AST 分析**:
-  > *"使用内置的离线语法检查工具对我的 PML 2 表单进行语法验证，并检查语法树中是否存在解析错误或非法 Gadget 子句。"*
+  > *"同时使用 tree-sitter 解析器（`parse-pml.ps1`）和 PML Studio 1.1 AST 检查器（`parse-pml.ps1 -Studio`）校验我的 PML 2 表单，并检查语法树及报告的错误或规范警告。"*
 * **数据模型与层级导航场景**:
   > *"在 Design 数据库中，EQUI 和 PIPE 的标准下级层级关系是什么？有哪些 Owner/Member 约束规则？"*
 * **伪属性与属性查询场景**:
@@ -164,7 +165,7 @@ Copy-Item -Recurse skills/* "$env:USERPROFILE\.gemini\config\skills\"
 | **marAPI 船体原生对象** | 将 `MarDataBase`/`MarObject` 交给 .NET GC | 强制 `using` 或 `IDisposable` 确定性释放非托管指针 | 内存句柄泄漏，SAVE WORK 时模型损坏崩溃 |
 | **CAF 插件界面解耦** | 在 Form 构造函数中写死按钮 `Click` 事件 | 注册全局 `Command`，界面通过 `.uic` XML 声明式解耦 | 按钮无法吸附、无法参与系统撤销与布局记忆 |
 | **PMLLIB 索引与热更新** | 建议重启软件、随意大写文件名 | 强制小写命名、`pml rehash all` 重新索引、`reload form` | 文件找不到，修改代码在内存中始终不生效 |
-| **PML 语法即时校验** | 交付未经语法验证的代码，包含非法控件子句或命令语法 | 离线 Tree-sitter 语法检查门禁 (`parse-pml.ps1`，强制 0 FAIL) | 模块加载或控件初始化时发生不可恢复语法中断 |
+| **PML 语法即时校验** | 交付未经语法验证的代码，包含非法控件子句或命令语法 | 双语法门禁：tree-sitter（`parse-pml.ps1`，强制 0 FAIL）+ 自包含 AVEVA PML Studio 1.1 AST 检查器（`check-pml.ps1` / `-Studio`，0 `ERROR` 校验并结合旧语法缺口研判） | 模块加载或控件初始化时发生不可恢复语法中断 |
 | **PML 单元测试用例** | 臆造带下划线测试名 `.test_foo`、直接操作全局当前构件 `!!CE`、遗漏 `PmlAssert` 参数导致用例被静默忽略 | 严格遵守 PmlUnit 契约（纯字母数字方法名、`UNDOABLE` 事务隔离、单参断言）+ 离线 23 条门禁校验 (`test-pml-tests.ps1`) | Runner 界面显示空白（0 tests）且无任何报错，或执行时污染破坏实际模型库 |
 
 👉 **查看完整的详细评测案例、测试 Prompt 与对比代码：[EVALS_zh.md](EVALS_zh.md) (English: [EVALS.md](EVALS.md))**。
@@ -201,7 +202,9 @@ aveva-dev-skills/
     │   ├── references/             # 官方 PMLLIB 索引与已验证工程成例
     │   ├── tools/                  # 辅助工具脚本与离线质量门禁
     │   │   ├── regen-pmllib-index.ps1  # PMLLIB 索引自动重建脚本
-    │   │   └── pml-parse/          # Tree-sitter 离线语法校验与基准测试工具 (94.02% 解析率)
+    │   │   ├── pml-parse/          # Tree-sitter 离线语法校验与基准测试工具 (94.02% 解析率，支持 -Studio 透传)
+    │   │   ├── pml-studio/         # 自包含 AVEVA PML Studio 1.1 AST 检查器 (21 项断言自检)
+    │   │   └── pml-graph/          # 代码图谱构建与查询工具 (tree-sitter 底座)
     │   └── PMLLIB/                 # 官方 PML 原生源码快照 (~6,075 源码文件)
     ├── aveva-data-model/           # 场景三：DABACON 数据库模型、层级体系与属性导航
     │   ├── SKILL.md                # 技能主入口与数据库导航心智模型 (name: aveva-data-model)
@@ -229,6 +232,7 @@ aveva-dev-skills/
 * 本项目基于 [MIT License](LICENSE) 开源。
 * **第三方开源项目致谢**：  
   * `aveva-pml-testing` 基于并集成了 PoByBolek 开发的开源 [PmlUnit](https://github.com/PoByBolek/PmlUnit) 测试框架（遵循 MIT License）。
+  * `aveva-dev-pml/tools/pml-studio/bin/` 内置了 AVEVA PML Studio 1.1 解析器/AST 运行时（`Aveva.Pml.dll`、`Irony.dll`、`Microsoft.VisualStudio.TextManager.Interop.dll`）及原始声明文件（[`AVEVA-PML-Studio-Notice.txt`](skills/aveva-dev-pml/tools/pml-studio/bin/AVEVA-PML-Studio-Notice.txt)）；相关程序集的使用仍受 AVEVA 条款约束。
 * **商标与第三方知识产权免责声明**：  
   * AVEVA, PDMS, DABACON, PML 为 AVEVA Solutions Limited 或 Schneider Electric 的注册商标或商标。
   * 本知识库由独立二次开发工程师总结维护，旨在促进行业技术交流与 AI 辅助工程编程，**与 AVEVA Solutions Limited 或 Schneider Electric 官方无任何隶属、赞助或背书关系**。

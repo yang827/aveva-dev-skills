@@ -13,6 +13,10 @@
   .\parse-pml.ps1 C:\work\myapp -Recurse         # batch a folder tree, summary + failure lines
 .EXAMPLE
   .\parse-pml.ps1 .\myapp -Recurse -Out fail.txt # also write failure details to a file
+.EXAMPLE
+  .\parse-pml.ps1 MyScript.pmlfnc -Studio        # delegate to the official PML Studio 1.1 parser + AST checker
+.EXAMPLE
+  .\parse-pml.ps1 C:\work\myapp -Recurse -Studio -Strict -Out studio-report.txt
 .OUTPUTS
   Exit code 0 = all clean, 2 = some files contain ERROR/MISSING nodes, 1 = tool/usage error.
 #>
@@ -22,11 +26,35 @@ param(
   [string]$Path,
   [switch]$Recurse,
   [switch]$Tree,
-  [string]$Out
+  [string]$Out,
+  [switch]$Studio,
+  [switch]$Strict,
+  [switch]$ErrorsOnly,
+  [switch]$Info,
+  [switch]$Json,
+  [string]$StudioPath,
+  [string]$PmlLib
 )
 
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+
+if ($Studio) {
+  if ($Tree) { throw '-Tree is only supported by the tree-sitter engine; omit -Studio or use pml-studio/check-pml.ps1' }
+  $studioScript = Join-Path $PSScriptRoot '..\pml-studio\check-pml.ps1'
+  if (-not (Test-Path $studioScript)) { throw "missing $studioScript" }
+  $studioParams = @{ Path = $Path }
+  if ($Recurse)    { $studioParams.Recurse = $true }
+  if ($Strict)     { $studioParams.Strict = $true }
+  if ($ErrorsOnly) { $studioParams.ErrorsOnly = $true }
+  if ($Info)       { $studioParams.Info = $true }
+  if ($Json)       { $studioParams.Json = $true }
+  if ($Out)        { $studioParams.Out = $Out }
+  if ($StudioPath) { $studioParams.StudioPath = $StudioPath }
+  if ($PmlLib)     { $studioParams.PmlLib = $PmlLib }
+  & $studioScript @studioParams
+  exit $LASTEXITCODE
+}
 
 $bin     = Join-Path $PSScriptRoot 'bin'
 $tsExe   = Join-Path $bin 'tree-sitter.exe'

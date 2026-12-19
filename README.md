@@ -7,7 +7,7 @@
 [English](README.md) | [简体中文](README_zh.md) | [Benchmark & Evals](EVALS.md) | [Changelog](CHANGELOG.md)
 
 [![Agent Skills Standard](https://img.shields.io/badge/Standard-Agent%20Skills-blue?style=flat-square)](https://agentskills.io)
-[![Release: v0.6.0](https://img.shields.io/badge/Release-v0.6.0-informational?style=flat-square)](https://github.com/yang827/aveva-dev-skills/releases)
+[![Release: v0.7.1](https://img.shields.io/badge/Release-v0.7.1-informational?style=flat-square)](https://github.com/yang827/aveva-dev-skills/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
 [![Compatible with OpenCode](https://img.shields.io/badge/Compatible-OpenCode-purple?style=flat-square)](https://opencode.ai)
 [![Compatible with Claude Code](https://img.shields.io/badge/Compatible-Claude%20Code-orange?style=flat-square)](https://claude.ai)
@@ -45,7 +45,7 @@ Covering the four foundational pillars of AVEVA customization, this repository d
 
 ### Scenario 2: `aveva-dev-pml` — PML Scripting, OOP & GUI Automation
 > Path: [`skills/aveva-dev-pml/`](skills/aveva-dev-pml/SKILL.md)  
-> Scope: 20 Systematic Chapters + 80 SCRM System Objects + 6,075 Delivered Sources + Offline Syntax Gate  
+> Scope: 20 Systematic Chapters + 80 SCRM System Objects + 6,075 Delivered Sources + Dual Syntax Gate (Tree-sitter + PML Studio 1.1)  
 > Best for: PML 1 batch command macros, PML 2 OOP and functions, GUI form layouts, Event Driven Graphics (EDG) 3D canvas interaction, and Marine Drafting automation.
 
 * **Dual-Architecture Paradigm (PML 1 vs PML 2)**: Procedural command streams (`.mac`) vs. modern object-oriented runtime (`.pmlfnc`, `.pmlobj`, `.pmlfrm`).
@@ -54,9 +54,10 @@ Covering the four foundational pillars of AVEVA customization, this repository d
 * **DABACON Query Pipeline**: `DBREF` reference semantics, `COLLECTION` query engine, expression filters, and transactional checkpoints (`MARK`/`UNDO`).
 * **GUI & Graphics Systems**: Form lifecycle events, comprehensive gadget positioning, asynchronous Event Driven Graphics (EDG) picking callbacks.
 * **Marine Drafting Automation**: `MarDrafting` single-document interface (SDI) lifecycle, coordinate transformations, automated dimensions and annotations.
-* **Offline Syntax Gate & Verification (Tree-sitter)**: Bundled standalone PML parser (`tools/pml-parse/`) with zero external dependencies (no Node.js, compiler, or network). Parses PML 1 & PML 2 with a **94.02%** clean parse baseline across 6,075 official PMLLIB source files; enforces mandatory **0-FAIL** validation (`parse-pml.ps1`) for AI-generated code.
+* **Offline Syntax Gate & Verification (Tree-sitter)**: Bundled standalone PML parser (`tools/pml-parse/`) with zero external dependencies (no Node.js, compiler, or network). Parses PML 1 & PML 2 with a **94.02%** clean parse baseline across 6,075 official PMLLIB source files; enforces mandatory **0-FAIL** validation (`parse-pml.ps1`) for AI-generated code. Pass `-Studio` to delegate directly to the PML Studio 1.1 AST checker below.
+* **Official AVEVA PML Studio 1.1 AST Gate (Self-Contained)**: Command-line wrapper (`tools/pml-studio/check-pml.ps1`, x86 .NET Framework 4.x) bundling `Aveva.Pml.dll`, `Irony.dll`, and the interop dependency — **no Studio installation required** (`-StudioPath` / `PML_STUDIO_HOME` override optional). Reports 1-based `line:column` `ERROR` / `WARNING` / `INFO` diagnostics with `-ErrorsOnly`, `-Strict`, `-Info`, `-Json`, `-PmlLib`, and `-Out`, backed by a 21-assertion self-test. Because Studio 1.1's grammar has legacy coverage gaps (e.g., `VAR !x EVAL ...`, `linklabel`, some form `return` contexts), treat errors as a prompt to inspect rather than automatic proof of invalid legacy PML.
 * **Code Graph for the Delivered Snapshot**: Pre-built graph of all 6,075 PMLLIB sources (`graph/pml-graph.tsv.gz`, 69,459 nodes / 218,280 edges) answering "who calls this", "which gadget fires this method" and "what code touches this CDB element" — 99.76% global-call resolution, built by `tools/pml-graph/` on the same zero-dependency tree-sitter foundation.
-* **Supporting Resources**: [Glossary (glossary.md)](skills/aveva-dev-pml/glossary.md) · [8 Production Patterns (patterns.md)](skills/aveva-dev-pml/patterns.md) · [Decision Cheatsheet (cheatsheet.md)](skills/aveva-dev-pml/cheatsheet.md) · [Verified PMLLIB Idioms (references/)](skills/aveva-dev-pml/references/pmllib-idioms.md) · [Offline Syntax Gate (tools/pml-parse/)](skills/aveva-dev-pml/tools/pml-parse/README.md) · [Code Graph (tools/pml-graph/)](skills/aveva-dev-pml/tools/pml-graph/README.md).
+* **Supporting Resources**: [Glossary (glossary.md)](skills/aveva-dev-pml/glossary.md) · [8 Production Patterns (patterns.md)](skills/aveva-dev-pml/patterns.md) · [Decision Cheatsheet (cheatsheet.md)](skills/aveva-dev-pml/cheatsheet.md) · [Verified PMLLIB Idioms (references/)](skills/aveva-dev-pml/references/pmllib-idioms.md) · [Offline Syntax Gate (tools/pml-parse/)](skills/aveva-dev-pml/tools/pml-parse/README.md) · [PML Studio 1.1 AST Gate (tools/pml-studio/)](skills/aveva-dev-pml/tools/pml-studio/README.md) · [Code Graph (tools/pml-graph/)](skills/aveva-dev-pml/tools/pml-graph/README.md).
 
 ---
 
@@ -143,7 +144,7 @@ Once installed, simply converse naturally with your AI coding agent:
 * **Code Review & Auditing**:
   > *"Review this PML snippet for illegal loops, memory leaks, and encoding flaws, then refactor it according to AVEVA best practices."*
 * **Offline PML Syntax Verification**:
-  > *"Validate my PML 2 form script with the bundled syntax checker and inspect the parsed AST tree for any syntax or gadget clause errors."*
+  > *"Validate my PML 2 form script with both the tree-sitter parser (`parse-pml.ps1`) and the PML Studio 1.1 AST checker (`parse-pml.ps1 -Studio`), then inspect the AST tree and any reported errors or lint warnings."*
 * **Data Model & Element Hierarchy**:
   > *"What is the standard element hierarchy under an EQUI or PIPE in the Design database? What owner/member rules apply?"*
 * **Pseudo-Attributes & Database Navigation**:
@@ -165,7 +166,7 @@ General LLMs frequently hallucinate when dealing with AVEVA software due to spar
 | **marAPI Native Resource** | Leaving `MarDataBase`/`MarObject` to GC | Deterministic `using` / `IDisposable` lifecycle | Native handle leak & crash on save |
 | **CAF UI Architecture** | Hardcoding `Click` events in Form | Decoupled `CommandManager` Key + `.uic` XML | Inoperable menus, docking failure |
 | **PMLLIB Hot Reloading** | CamelCase filenames, restart-only advice | Lowercase filenames, `pml rehash all`, `reload form` | Form not found, stale code execution |
-| **PML Syntax Verification** | Delivering unverified code with invalid gadget/command syntax | Offline Tree-sitter syntax gate (`parse-pml.ps1`, mandatory 0-FAIL) | Fatal parser crash or gadget declaration failure |
+| **PML Syntax Verification** | Delivering unverified code with invalid gadget/command syntax | Dual syntax gate: tree-sitter (`parse-pml.ps1`, mandatory 0-FAIL) + self-contained AVEVA PML Studio 1.1 AST checker (`check-pml.ps1` / `-Studio`, 0 `ERROR` check with legacy-gap awareness) | Fatal parser crash or gadget declaration failure |
 | **PML Unit Testing** | Underscored test names (`.test_foo`), mutating global state (`!!CE`), missing `PmlAssert` arg | Strictly follows PmlUnit 5-rule contract (`.testFoo`, `UNDOABLE` isolation) + 23-rule offline gate (`test-pml-tests.ps1`) | Runner silently drops tests (0 tests discovered) or corrupts database |
 
 👉 **Read the comprehensive evaluation report with code examples in [EVALS.md](EVALS.md) (中文版: [EVALS_zh.md](EVALS_zh.md))**.
@@ -200,9 +201,11 @@ aveva-dev-skills/
     │   ├── patterns.md             # 8 Production PML design patterns
     │   ├── chapters/               # 20 Systematic language chapters (ch01 - ch20)
     │   ├── references/             # Delivered PMLLIB index & verified idioms
-    │   ├── tools/                  # Automation scripts & offline quality gate
+    │   ├── tools/                  # Automation scripts & offline quality gates
     │   │   ├── regen-pmllib-index.ps1  # Automated index regenerator
-    │   │   └── pml-parse/          # Tree-sitter offline syntax checker (94.02% baseline)
+    │   │   ├── pml-parse/          # Tree-sitter offline syntax checker (94.02% baseline, -Studio passthrough)
+    │   │   ├── pml-studio/         # Self-contained AVEVA PML Studio 1.1 AST checker (21-assertion self-test)
+    │   │   └── pml-graph/          # Code graph builder & query tool (tree-sitter foundation)
     │   └── PMLLIB/                 # Bundled official PML source snapshot (~6,075 files)
     ├── aveva-data-model/           # Scenario 3: DABACON Database Hierarchy & Schemas
         ├── SKILL.md                # Entry point & database navigation rules (name: aveva-data-model)
@@ -230,6 +233,7 @@ aveva-dev-skills/
 * Licensed under the [MIT License](LICENSE).
 * **Third-Party Open-Source Attribution**:  
   * `aveva-pml-testing` integrates with, references, and builds upon the [PmlUnit](https://github.com/PoByBolek/PmlUnit) test framework developed by PoByBolek (licensed under the MIT License).
+  * `aveva-dev-pml/tools/pml-studio/bin/` bundles the AVEVA PML Studio 1.1 parser/AST runtime (`Aveva.Pml.dll`, `Irony.dll`, `Microsoft.VisualStudio.TextManager.Interop.dll`) along with the original notice file ([`AVEVA-PML-Studio-Notice.txt`](skills/aveva-dev-pml/tools/pml-studio/bin/AVEVA-PML-Studio-Notice.txt)); use of those assemblies remains subject to AVEVA's terms.
 * **Trademark & Non-Affiliation Disclaimer**:  
   * AVEVA, PDMS, DABACON, and PML are registered trademarks or trademarks of AVEVA Solutions Limited or Schneider Electric.
   * This repository is an independent open-source documentation and engineering skill suite maintained by secondary developers. It is **not affiliated with, endorsed by, or sponsored by AVEVA Solutions Limited or Schneider Electric**.

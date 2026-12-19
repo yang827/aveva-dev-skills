@@ -3,7 +3,7 @@ name: aveva-pml-testing
 description: "Write, review, and run PML Unit (PmlUnit) test suites for AVEVA PML — test case (.pmlobj) authoring, PmlAssert assertions, setup/tearDown lifecycle, pml.index registration, and the offline conformance gate. Use this skill whenever the user wants to: write a PML test, add a test case, test PML code / a .pmlfnc / a .pmlobj / a form callback, assert PML behaviour, set up a regression suite in PDMS / E3D / Marine / Hull & Outfitting, wire a PML Unit runner, review existing *Test.pmlobj files, migrate hand-rolled PML checks into assertions, or asks 'how do I unit test PML'. Also use it for pure PML project scaffolding where the deliverable must be tested — even if the user never says the words 'unit test' or 'PmlUnit'."
 metadata:
   suite: aveva-dev-skills
-  version: "0.6.0"
+  version: "0.7.1"
   upstream: "https://github.com/PoByBolek/PmlUnit"
 ---
 
